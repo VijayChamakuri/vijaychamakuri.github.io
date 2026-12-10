@@ -1,0 +1,9 @@
+/* Newsreader to display, Hanken Grotesk to read, IBM Plex Mono for small labels. Latin files only. */
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@font-face { font-family: 'Newsreader'; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url('../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-normal.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; font-display: swap;
+  src: url('../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-standard-italic.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../../node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations'); }

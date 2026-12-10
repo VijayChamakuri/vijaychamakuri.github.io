@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vijay Shankar Chamakuri</title>
+  <meta name="description" content="I treat my own workflow like a product. I keep trying new AI tools on it and hold on to the ones that make me faster." />
+  <meta name="theme-color" content="#0c0e13" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%2315151e' stroke='%23e10600' stroke-width='3'/%3E%3Cpath d='M16 16V8M16 16l6-3.5' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../src/styles/plain.css" />
+</head>
+<body>
+  <div class="page">
+    <aside class="side">
+      <a class="back" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10 10V5.2M10 10l3.6-2.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Back to the room</a>
+      <h1>Vijay Shankar<br />Chamakuri</h1>
+      <p class="lead">I treat my own workflow like a product. I keep trying new AI tools on it and hold on to the ones that make me faster.</p>
+      <nav class="actions" aria-label="Links">
+        <a class="btn" href="../resume.pdf">Resume <span>PDF</span></a>
+        <a href="https://github.com/VijayChamakuri" rel="noopener" class="link">GitHub <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+        <a href="https://www.linkedin.com/in/vijaychamakuri" rel="noopener" class="link">LinkedIn <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+      </nav>
+      <nav class="toc" aria-label="On this page">
+        <a href="#receipts">Receipts</a><a href="#built">Built so far</a><a href="#stack">The stack</a><a href="#know">What I know</a><a href="#work">How I work</a><a href="#shelf">The shelf</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="intro">
+        <p>I go through papers, release notes, talks and source code constantly, so there's rarely a term in this field I haven't already dug into.</p>
+        <p>Learning is the habit. Building is how I check that I really understood it, and everything on this page came out of it.</p>
+      </section>
+
+      <section id="receipts">
+        <header class="sec"><p class="kicker">Receipts</p><h2>Every number comes with the command that produced it.</h2></header>
+        <ol class="board">
+          <li class="rc t-STR best">
+            <p class="rc-n"><span class="num">0</span><span class="num-of">of 1,721,340</span></p>
+            <p class="rc-what">acknowledged writes lost across 10,000 simulated power losses</p>
+            <p class="rc-team"><i></i>Strata</p>
+          </li>
+          <li class="rc t-STR best">
+            <p class="rc-n"><span class="num">1,000,000</span></p>
+            <p class="rc-what">fault-injected schedules replayed with 0 linearizability violations</p>
+            <p class="rc-team"><i></i>Strata</p>
+          </li>
+          <li class="rc t-STR">
+            <p class="rc-n"><span class="num">13</span></p>
+            <p class="rc-what">real bugs caught by simulation, fuzzing and chaos testing, each with a replayable seed</p>
+            <p class="rc-team"><i></i>Strata</p>
+          </li>
+          <li class="rc t-CON best">
+            <p class="rc-n"><span class="num">20 / 20</span></p>
+            <p class="rc-what">agent workers killed mid-run and resumed with no lost or duplicated step</p>
+            <p class="rc-team"><i></i>Conductor</p>
+          </li>
+          <li class="rc t-SPN">
+            <p class="rc-n"><span class="num">5.6x</span></p>
+            <p class="rc-what">faster time to first token from prefix caching on a 7B model</p>
+            <p class="rc-team"><i></i>Spindle</p>
+          </li>
+          <li class="rc t-STR">
+            <p class="rc-n"><span class="num">9</span></p>
+            <p class="rc-what">Rust crates published on crates.io</p>
+            <p class="rc-team"><i></i>Strata · <a href="https://crates.io/search?q=strata-raftlog" rel="noopener">crates.io</a></p>
+          </li>
+        </ol>
+        <p class="aside">Purple marks a personal best, the way a timing screen does. Each figure lives in a committed file in its repo, with the commit, hardware and settings, so anyone can rerun it.</p>
+      </section>
+
+      <section id="built">
+        <header class="sec"><p class="kicker">Built so far</p><h2>Four projects, one stack, top to bottom.</h2></header>
+        <div class="projs">
+        <article class="proj t-STR" id="strata">
+          <header class="proj-head">
+            <h3>Strata</h3>
+            <p class="proj-tech">Rust · gRPC · TLA+ · Kubernetes</p>
+          </header>
+          <div class="proj-body">
+            <p class="proj-line">A Raft-replicated log and key-value store in Rust.</p>
+            <p class="proj-what">Leader election, log replication, linearizable reads and crash recovery, checked by deterministic simulation, fuzzing, fault injection and a TLA+ spec. Ships with a Kubernetes operator.</p>
+            <ul class="proj-proof"><li><b>0 of 1,721,340</b> acknowledged writes lost across 10,000 simulated power losses</li><li><b>1,000,000</b> fault-injected schedules replayed with 0 linearizability violations</li><li><b>13</b> real bugs caught by simulation, fuzzing and chaos testing, each with a replayable seed</li><li><b>9</b> Rust crates published on crates.io</li></ul>
+            <p class="proj-link"><a href="https://github.com/VijayChamakuri/strata" rel="noopener">Read the source <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></p>
+          </div>
+        </article>
+        <article class="proj t-SPN" id="spindle">
+          <header class="proj-head">
+            <h3>Spindle</h3>
+            <p class="proj-tech">Rust · PyTorch · Triton · CUDA</p>
+          </header>
+          <div class="proj-body">
+            <p class="proj-line">An LLM inference engine.</p>
+            <p class="proj-what">Continuous batching, a paged KV cache, prefix reuse and speculative decoding, with Triton attention kernels and CUDA graphs underneath.</p>
+            <ul class="proj-proof"><li><b>5.6x</b> faster time to first token from prefix caching on a 7B model</li></ul>
+            <p class="proj-link"><a href="https://github.com/VijayChamakuri/spindle" rel="noopener">Read the source <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></p>
+          </div>
+        </article>
+        <article class="proj t-CON" id="conductor">
+          <header class="proj-head">
+            <h3>Conductor</h3>
+            <p class="proj-tech">Postgres · gVisor · Terraform · OpenTelemetry</p>
+          </header>
+          <div class="proj-body">
+            <p class="proj-line">A runtime for AI agents that survives crashes.</p>
+            <p class="proj-what">Durable execution, sandboxed tools, cost and time budgets, and crash-safe resume, so a killed worker picks up exactly where it stopped.</p>
+            <ul class="proj-proof"><li><b>20 / 20</b> agent workers killed mid-run and resumed with no lost or duplicated step</li></ul>
+            <p class="proj-link"><a href="https://github.com/VijayChamakuri/conductor" rel="noopener">Read the source <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></p>
+          </div>
+        </article>
+        <article class="proj t-PAR" id="parley">
+          <header class="proj-head">
+            <h3>Parley</h3>
+            <p class="proj-tech">TypeScript · Fastify · Next.js · Postgres</p>
+          </header>
+          <div class="proj-body">
+            <p class="proj-line">A real-time AI voice receptionist for small businesses.</p>
+            <p class="proj-what">Streaming speech in and out, turn-taking, and handling the moment a caller cuts in mid-sentence.</p>
+            
+            <p class="proj-link"><a href="https://github.com/VijayChamakuri/parley" rel="noopener">Read the source <svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M6 4h6v6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a></p>
+          </div>
+        </article>
+        </div>
+      </section>
+
+      <section id="stack">
+        <header class="sec"><p class="kicker">The stack</p><h2>Who built which layer.</h2></header>
+        <div class="stack-wrap">
+          <p class="note note-top">You hear this part.</p>
+          <ol class="stack">
+          <li class="t-PAR"><span class="st-layer">Real-time voice</span><span class="st-detail">streaming speech, turn-taking, interruptions</span><span class="st-by">Parley</span></li>
+          <li class="t-CON"><span class="st-layer">Agent runtime</span><span class="st-detail">tools, sandboxes, budgets, crash-safe resume</span><span class="st-by">Conductor</span></li>
+          <li class="t-SPN"><span class="st-layer">Inference engine</span><span class="st-detail">batching, paged KV cache, speculative decoding</span><span class="st-by">Spindle</span></li>
+          <li class="t-SPN"><span class="st-layer">GPU kernels</span><span class="st-detail">Triton attention, CUDA graphs</span><span class="st-by">Spindle</span></li>
+          <li class="t-STR"><span class="st-layer">Replicated storage</span><span class="st-detail">Raft, linearizable reads, crash recovery</span><span class="st-by">Strata</span></li>
+          <li class="t-STR"><span class="st-layer">Production</span><span class="st-detail">Kubernetes, Terraform on AWS, OpenTelemetry</span><span class="st-by">Strata</span></li>
+          </ol>
+          <p class="note note-bottom">The disk remembers this part.</p>
+        </div>
+      </section>
+
+      <section id="know">
+        <header class="sec"><p class="kicker">What I know</p><h2>Six areas I keep current on.</h2></header>
+        <dl class="areas">
+          <div><dt>Inference</dt><dd>continuous batching, paged KV caches, prefix reuse, speculative decoding, int8 and int4 quantization, grammar-constrained decoding, multi-LoRA serving, attention kernels in Triton, CUDA graphs</dd></div>
+          <div><dt>Agents</dt><dd>tool use, durable execution, sandboxing, cost and time budgets, MCP, retrieval, evals with confidence intervals, RL post-training with GRPO and LoRA</dd></div>
+          <div><dt>Real-time AI</dt><dd>streaming speech pipelines, turn-taking, interruption handling, overlapping model calls with the user's speech</dd></div>
+          <div><dt>Distributed systems</dt><dd>Raft, replication, linearizability, fault injection, deterministic simulation, crash recovery, TLA+</dd></div>
+          <div><dt>Measurement</dt><dd>statistics, A/B testing, bootstrap intervals, benchmark design that survives a second look</dd></div>
+          <div><dt>Production</dt><dd>Postgres, Kubernetes, Terraform on AWS, Docker and gVisor, OpenTelemetry, Prometheus and Grafana</dd></div>
+        </dl>
+      </section>
+
+      <section id="work">
+        <header class="sec"><p class="kicker">How I work</p><h2>Seven habits.</h2></header>
+        <ol class="habits">
+          <li><span class="h-n">01</span><div><h3>I rebuild the core idea myself.</h3><p>When something new lands, like paged attention or deterministic simulation, I read the paper and the reference code, then write the central piece from scratch. If I can't rebuild it, I don't understand it yet.</p></div></li>
+          <li><span class="h-n">02</span><div><h3>I define &quot;good&quot; before I write code.</h3><p>Each piece of work starts with a short plan that names the question, the metric, the baseline to beat, and the result that would make me stop or change direction.</p></div></li>
+          <li><span class="h-n">03</span><div><h3>I write down every design decision.</h3><p>Each one gets a short record of what I chose, what I rejected and why, so anyone can pick up the work without asking me.</p></div></li>
+          <li><span class="h-n">04</span><div><h3>A number counts only with its receipt.</h3><p>Every result sits in a committed file with the exact command, git commit, hardware and settings that produced it, so anyone can rerun it and get the same answer.</p></div></li>
+          <li><span class="h-n">05</span><div><h3>I try to break my systems before anyone else can.</h3><p>Property tests, fuzzing, fault injection, crash simulation and model checking all run before I call something done. Every bug they find keeps its seed so it can be replayed.</p></div></li>
+          <li><span class="h-n">06</span><div><h3>I develop for free and pay only to measure.</h3><p>Everything runs end to end on a laptop with stand-in models and services. Paid APIs and GPUs come in only for the final numbers.</p></div></li>
+          <li><span class="h-n">07</span><div><h3>I protect what already works.</h3><p>A regression gate compares every change with the last good result and fails the build if performance slips.</p></div></li>
+        </ol>
+      </section>
+
+      <section id="shelf">
+        <header class="sec"><p class="kicker">The shelf</p><h2>What I keep going back to.</h2></header>
+        <ul class="shelf">
+          <li><p class="b-t">Designing Data-Intensive Applications</p><p class="b-by">Martin Kleppmann · book</p><p class="b-note">The spine is cracked in the replication chapter, which tells you most of what you need to know.</p></li>
+          <li><p class="b-t">In Search of an Understandable Consensus Algorithm</p><p class="b-by">Diego Ongaro and John Ousterhout · paper</p><p class="b-note">The Raft paper. Strata is built on it, and Figure 2 is basically the whole job.</p></li>
+          <li><p class="b-t">Specifying Systems</p><p class="b-by">Leslie Lamport · book</p><p class="b-note">TLA+. For the bugs you can only find by thinking about every possible order of events at once.</p></li>
+          <li><p class="b-t">Efficient Memory Management for LLM Serving with PagedAttention</p><p class="b-by">Woosuk Kwon and others · paper</p><p class="b-note">The vLLM paper. Virtual memory, but for the KV cache. One of those ideas that is obvious only afterwards.</p></li>
+          <li><p class="b-t">Orca: A Distributed Serving System for Transformer-Based Generative Models</p><p class="b-by">Gyeong-In Yu and others · paper</p><p class="b-note">Where continuous batching comes from. Spindle schedules requests this way.</p></li>
+          <li><p class="b-t">Fast Inference from Transformers via Speculative Decoding</p><p class="b-by">Yaniv Leviathan, Matan Kalman and Yossi Matias · paper</p><p class="b-note">A small model guesses, a big model checks. Free speed, as long as the guesses are good.</p></li>
+          <li><p class="b-t">FlashAttention</p><p class="b-by">Tri Dao and others · paper</p><p class="b-note">The reason I care about how many times a byte crosses the memory bus.</p></li>
+          <li><p class="b-t">Attention Is All You Need</p><p class="b-by">Ashish Vaswani and others · paper</p><p class="b-note">Everyone has it. Not everyone has it with this many pencil marks.</p></li>
+          <li><p class="b-t">LoRA: Low-Rank Adaptation of Large Language Models</p><p class="b-by">Edward Hu and others · paper</p><p class="b-note">Fine-tuning that fits on a laptop, which matters when you only pay to measure.</p></li>
+          <li><p class="b-t">DeepSeekMath</p><p class="b-by">Zhihong Shao and others · paper</p><p class="b-note">The GRPO paper. Reinforcement learning without a value model, which is the part that makes it practical.</p></li>
+          <li><p class="b-t">Trustworthy Online Controlled Experiments</p><p class="b-by">Ron Kohavi, Diane Tang and Ya Xu · book</p><p class="b-note">For the day someone shows you a 4% lift with no confidence interval.</p></li>
+          <li><p class="b-t">Systems Performance</p><p class="b-by">Brendan Gregg · book</p><p class="b-note">Measure first, then argue. Mostly measure.</p></li>
+          <li><p class="b-t">How to Build a Car</p><p class="b-by">Adrian Newey · book</p><p class="b-note">The only book on the shelf about a system faster than my build.</p></li>
+        </ul>
+      </section>
+
+      <section class="off">
+        <div class="flag" aria-hidden="true"></div>
+        <p>Off the clock: Formula 1. Race strategy is a distributed systems problem with tyres, and I will explain that to anyone who stands still long enough.</p>
+      </section>
+
+      <footer class="foot">
+        <p>This is the quick version. The long one is <a href="../">a desk at 2 a.m.</a> you can click around.</p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

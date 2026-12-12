@@ -205,6 +205,7 @@ export function createTerminal({ onEgg, onBump, onOpen }) {
   });
   el.addEventListener('click', (e) => { if (!e.target.closest('a')) input.focus(); });
 
-  print([`Last login: tonight, 02:00`, `Hi. I'm ${person.first}. Type help, or ask me something.`], 'dim');
+  print('Last login: tonight, 02:00', 'dim');
+  print([`Hi. I'm ${person.first}. Type help, or ask me something.`, 'Try: open conductor']);
   return { el, focus: () => input.focus({ preventScroll: true }) };
 }

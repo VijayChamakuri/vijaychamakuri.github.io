@@ -1,5 +1,5 @@
 import { h, link } from './dom.js';
-import { person, intro, areas, stack, receipts, projects, habits, books, eggs } from '../content.js';
+import { person, intro, areas, stack, receipts, projects, habits, books, eggs, jokes } from '../content.js';
 import { createTerminal } from './terminal.js';
 import { createRaftView } from './raftview.js';
 import { createCall } from './call.js';
@@ -84,7 +84,7 @@ function calendarPanel({ race }) {
       h('p', { class: 'countdown' }, h('b', {}, String(days)), days === 1 ? ' day to lights out' : ' days to lights out'),
       h('p', { class: 'small' }, 'Live from the Jolpica F1 API.'));
   } else {
-    kids.push(h('p', { class: 'read' }, 'Refreshing the calendar does not make March come sooner. I have checked.'), h('p', { class: 'small' }, 'The live race calendar could not load here.'));
+    kids.push(h('p', { class: 'lede' }, jokes.calendarOff2), h('p', { class: 'read' }, jokes.calendarOff));
   }
   kids.push(h('p', { class: 'read' }, intro.offClock));
   return { el: h('section', { class: 'skin-cal' }, kids) };

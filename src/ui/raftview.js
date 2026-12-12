@@ -29,7 +29,7 @@ export function createRaftView({ onEgg }) {
     const r = canvas.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.max(1, r.width * dpr); canvas.height = Math.max(1, r.height * dpr);
-    const W = canvas.width, H = canvas.height, R = Math.min(W, H) * 0.36;
+    const W = canvas.width, H = canvas.height, R = Math.min(W, H) * 0.34;
     pts.length = 0;
     for (let i = 0; i < 5; i++) {
       const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
@@ -41,7 +41,7 @@ export function createRaftView({ onEgg }) {
     const dpr = canvas.width / r.width;
     const x = (e.clientX - r.left) * dpr, y = (e.clientY - r.top) * dpr;
     pts.forEach(([px, py], i) => {
-      if (Math.hypot(px - x, py - y) < 44 * dpr) {
+      if (Math.hypot(px - x, py - y) < 54 * dpr) {
         const n = raft.nodes[i];
         const wasLeader = n.state === 'leader';
         if (e.shiftKey) raft.toggleCut(i);
@@ -81,14 +81,14 @@ export function createRaftView({ onEgg }) {
       const col = !n.alive ? '#2a1414' : n.state === 'leader' ? '#2b2418' : n.state === 'candidate' ? '#221c2c' : '#151820';
       const ring = !n.alive ? '#e0736a' : n.state === 'leader' ? '#e9c48f' : n.state === 'candidate' ? '#c7a8f5' : '#3a3f4a';
       ctx.fillStyle = col; ctx.strokeStyle = ring; ctx.lineWidth = 3 * dpr;
-      ctx.beginPath(); ctx.arc(x, y, 38 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      if (n.cut) { ctx.strokeStyle = '#e0736a'; ctx.setLineDash([3 * dpr, 4 * dpr]); ctx.beginPath(); ctx.arc(x, y, 48 * dpr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
+      ctx.beginPath(); ctx.arc(x, y, 50 * dpr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (n.cut) { ctx.strokeStyle = '#e0736a'; ctx.setLineDash([3 * dpr, 4 * dpr]); ctx.beginPath(); ctx.arc(x, y, 60 * dpr, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
       ctx.fillStyle = '#ede8de'; ctx.textAlign = 'center';
-      ctx.font = `400 ${17 * dpr}px "Newsreader"`; ctx.fillText(`node ${i + 1}`, x, y - 6 * dpr);
-      ctx.font = `500 ${10.5 * dpr}px "IBM Plex Mono"`; ctx.fillStyle = '#80868f';
-      ctx.fillText(!n.alive ? 'no power' : n.cut ? 'unplugged' : ROLE[n.state], x, y + 9 * dpr);
-      ctx.font = `400 ${11 * dpr}px "IBM Plex Mono"`;
-      ctx.fillText(`term ${n.term} · ${n.commit}/${n.log.length}`, x, y + 23 * dpr);
+      ctx.font = `400 ${22 * dpr}px "Newsreader"`; ctx.fillText(`node ${i + 1}`, x, y - 9 * dpr);
+      ctx.font = `500 ${13.5 * dpr}px "IBM Plex Mono"`; ctx.fillStyle = n.state === 'leader' && n.alive ? '#e9c48f' : '#b4b9c2';
+      ctx.fillText(!n.alive ? 'no power' : n.cut ? 'unplugged' : ROLE[n.state], x, y + 11 * dpr);
+      ctx.font = `400 ${12.5 * dpr}px "IBM Plex Mono"`; ctx.fillStyle = '#9aa0aa';
+      ctx.fillText(`term ${n.term} · ${n.commit}/${n.log.length}`, x, y + 29 * dpr);
     });
     const L = raft.leader();
     stats.textContent = `Leader: ${L ? `node ${L.id + 1}, term ${L.term}` : 'none yet'}  ·  Elections so far: ${raft.elections}  ·  Writes: ${raft.writes}`;

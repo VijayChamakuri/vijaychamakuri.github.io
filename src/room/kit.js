@@ -102,10 +102,11 @@ export function noiseTex(base = '#1d2230', amount = 10, seed = 11, size = 256) {
 }
 
 // Highlight on hover: lift emissive on every standard material under a root.
-export function setHover(root, on) {
+export function setHover(root, on, id) {
   root.traverse((o) => {
     const m = o.material;
     if (!m || !m.isMeshStandardMaterial || o.userData.noHover) return;
+    if (id && o.userData.id && o.userData.id !== id) return; // a child that answers for itself
     if (m.userData.baseEmissive === undefined) {
       m.userData.baseEmissive = m.emissive.clone();
       m.userData.baseEI = m.emissiveIntensity;

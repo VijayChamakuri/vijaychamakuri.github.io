@@ -124,6 +124,8 @@ export const jokes = {
   ferrari: 'Forza Ferrari. The strategy calls are sold separately.',
   lego: 'Built in one night. Three pieces left over, which is normal.',
   me: "That's me. Hood up means it's going well.",
+  helmet: 'Scale model. The closest it has been to a race is this shelf.',
+  plant: 'Plastic. The cactus is the only real plant in here, and it knows.',
   iu: 'Indiana University. The hoodie came with the degree.',
   mug: (n) => [
     'Mug 1. Fresh start.',
@@ -134,7 +136,8 @@ export const jokes = {
     'Mug 6. The window says morning somewhere.',
   ][Math.min(n - 1, 5)],
   phoneDecline: 'Declined. Very 2 a.m. of you.',
-  calendarOff: 'Off-season. Refreshing the calendar does not make March come sooner. I have checked.',
+  calendarOff: 'Refreshing the calendar does not make March come sooner. I have checked.',
+  calendarOff2: 'The cars are in pieces, the drivers are on beaches, and I am staring at an empty calendar like it owes me money.',
   drs: 'DRS enabled.',
 };
 

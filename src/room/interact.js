@@ -31,7 +31,10 @@ export function createInteraction({ world, items, canvas, tipEl, reduced, lite, 
     gsap.to(rig.target, { x: target.x, y: target.y, z: target.z, duration: d, ease: 'power3.inOut', overwrite: true });
   }
 
-  // With a panel open on a wide screen, shift the picture left so the object isn't under it.
+  // The panel's width on a wide screen, as the stylesheet sets it: min(600px, 48vw).
+  const panelPx = () => (window.innerWidth > 760 ? Math.min(600, window.innerWidth * 0.48) : 0);
+
+  // With a panel open on a wide screen, shift the picture left so the object sits in the middle of what's left.
   function setShift(on) {
     const wide = window.innerWidth > 760;
     gsap.to(rig, { shift: on && wide ? 1 : 0, duration: reduced ? 0 : 0.8, ease: 'power3.inOut' });
@@ -45,9 +48,17 @@ export function createInteraction({ world, items, canvas, tipEl, reduced, lite, 
     if (window.innerWidth / window.innerHeight < 0.8) {
       // Portrait: back off a little so the object fits the narrow frame.
       pos.sub(target).multiplyScalar(1.7).add(target);
+    } else if (it.view.fit) {
+      // Wide objects (the whiteboard): back off until `fit` metres fill at most 90% of the space beside the panel.
+      const free = (window.innerWidth - panelPx()) / window.innerWidth;
+      const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (window.innerWidth / window.innerHeight);
+      const need = it.view.fit / (0.9 * free * 2 * halfW);
+      const dist = pos.distanceTo(target);
+      if (need > dist) pos.sub(target).multiplyScalar(need / dist).add(target);
     }
     fly(pos, target);
     setShift(true);
+    return reduced ? 0 : 1.2;
   }
   function unfocus() {
     focused = null;
@@ -67,9 +78,9 @@ export function createInteraction({ world, items, canvas, tipEl, reduced, lite, 
   }
   function setHovered(id, x, y) {
     if (hovered !== id) {
-      if (hovered) setHover(items.get(hovered).obj, false);
+      if (hovered) setHover(items.get(hovered).obj, false, hovered);
       hovered = id;
-      if (id) setHover(items.get(id).obj, true);
+      if (id) setHover(items.get(id).obj, true, id);
       document.body.classList.toggle('is-hover', !!id);
     }
     if (id && !lite) {
@@ -125,9 +136,12 @@ export function createInteraction({ world, items, canvas, tipEl, reduced, lite, 
     look.copy(rig.target);
     camera.lookAt(look);
     const w = window.innerWidth, h = window.innerHeight;
-    if (rig.shift > 0.001) camera.setViewOffset(w, h, w * 0.24 * rig.shift, 0, w, h);
+    if (rig.shift > 0.001) camera.setViewOffset(w, h, panelPx() * 0.5 * rig.shift, 0, w, h);
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
   }
 
-  return { focus, unfocus, update, get focused() { return focused; }, clearHover: () => setHovered(null) };
+  // True while the camera is still flying somewhere.
+  const moving = () => gsap.isTweening(rig.pos) || gsap.isTweening(rig.target) || gsap.isTweening(rig);
+
+  return { focus, unfocus, update, moving, get focused() { return focused; }, clearHover: () => setHovered(null) };
 }

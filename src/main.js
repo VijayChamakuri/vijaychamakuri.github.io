@@ -44,7 +44,9 @@ function egg(id, text) {
   found.add(id);
   try { localStorage.setItem('desk-eggs', JSON.stringify([...found])); } catch { /* fine */ }
   paintEggs();
-  toast(`${text ? `${text}  ` : ''}Easter egg ${found.size} of ${eggs.length}.`, { egg: true, ms: 4200 });
+  // The first find says there are more, and where the hints are.
+  const more = found.size === 1 ? ` ${eggs.length - 1} more are hidden in here. The top drawer has hints.` : '';
+  toast(`${text ? `${text}  ` : ''}Easter egg ${found.size} of ${eggs.length}.${more}`, { egg: true, ms: more ? 6500 : 4200 });
 }
 
 const loaderBar = $('.loader-bar i');
@@ -79,7 +81,7 @@ async function start() {
 
   const canvas = $('#scene');
   const world = createWorld(canvas, { lite });
-  const room = buildRoom(world, { lite });
+  const room = buildRoom(world, { lite, reduced });
   const { actions, items } = room;
 
   // The figure at the desk steps out of the way while the camera is zoomed in.
@@ -102,13 +104,17 @@ async function start() {
   const panel = $('#panel');
   const body = panel.querySelector('.panel-body');
   let current = null; // { id, view, opener }
+  let showTimer = 0;
+  let openedAt = 0;
+  let quickClosedAt = -1e9;
 
   const ctx = {
     found,
     race: null,
     onEgg: (id) => egg(id, id === 'leader' ? 'New leader elected. You did that.' : id === 'sleep' ? 'Nice try.' : ''),
     onBump: (a) => { actions.bump(a); actions.towerState.boost = Math.min(1, actions.towerState.boost + a * 0.6); audio.key(); },
-    onOpen: (id) => { closePanel(true); open(id); },
+    // `open <project>` in the terminal walks over to that project's object. Conductor lives in the terminal itself.
+    onOpen: (pid) => { const to = { strata: 'rack', spindle: 'timing', parley: 'phone' }[pid]; if (to) setTimeout(() => { if (current?.id === 'monitor') open(to); }, 900); },
     onDone: () => {},
   };
 
@@ -117,6 +123,8 @@ async function start() {
     current.view?.destroy?.();
     const was = current;
     current = null;
+    clearTimeout(showTimer);
+    if (quick && !panel.hidden) quickClosedAt = performance.now();
     panel.hidden = true;
     body.replaceChildren();
     document.body.classList.remove('is-panel');
@@ -132,32 +140,43 @@ async function start() {
     const it = items.get(id);
     if (it?.alias) id = it.alias;
     if (current?.id === id) return;
+    const switching = (!!current && !panel.hidden) || performance.now() - quickClosedAt < 100;
     if (current) closePanel(true);
     const view = renderPanel(id, ctx);
     if (!view) return;
     current = { id, view, opener };
+    openedAt = performance.now();
     body.replaceChildren(view.el);
-    panel.hidden = false;
-    panel.querySelector('.panel-card').scrollTop = 0;
     document.body.classList.add('is-panel');
     interaction.clearHover();
-    interaction.focus(id);
+    // Fly first, open the panel once the camera has nearly settled. Switching between panels skips the wait.
+    const fly = interaction.focus(id) || 0;
+    const wait = switching ? 0 : Math.max(0, fly - 0.25) * 1000;
     fadeMe(false);
     if (id === 'drawer') gsap.to(actions.drawer.position, { z: 0.22, duration: reduced ? 0 : 0.6, ease: 'power2.out' });
     if (id === 'phone' && actions.phoneState.ringing) { actions.answer(); audio.click(); }
-    setTimeout(() => (view.focus ? view.focus() : panel.querySelector('.panel-close').focus({ preventScroll: true })), reduced ? 0 : 400);
+    clearTimeout(showTimer);
+    showTimer = setTimeout(() => {
+      if (current?.view !== view) return;
+      panel.hidden = false;
+      panel.querySelector('.panel-card').scrollTop = 0;
+      setTimeout(() => (view.focus ? view.focus() : panel.querySelector('.panel-close').focus({ preventScroll: true })), reduced ? 0 : 300);
+    }, wait);
   }
 
   panel.querySelector('.panel-close').addEventListener('click', () => closePanel());
 
   // ---------------------------------------------------------- objects that answer in a line
   let lastMugToast = 0;
+  let bulbTried = false;
   const simple = {
     lamp() { const on = actions.toggleLamp(); audio.click(); toast(on ? jokes.lampOn : jokes.lampOff); },
-    bulb() { const on = actions.toggleBulb(); audio.click(); toast(on ? jokes.bulbOn : jokes.bulbOff); },
+    bulb() { bulbTried = true; const on = actions.toggleBulb(); audio.click(); toast(on ? jokes.bulbOn : jokes.bulbOff); },
     ferrari() { toast(jokes.ferrari); },
     lego() { audio.click(); toast(jokes.lego); },
     me() { toast(jokes.me); },
+    helmet() { toast(jokes.helmet); },
+    plant() { toast(jokes.plant); },
     iu() { toast(jokes.iu); },
     clock() { egg('clock', jokes.clock); },
     cactus() { egg('cactus', jokes.cactus); },
@@ -252,12 +271,18 @@ async function start() {
     ctx.race = race;
     actions.setRace(race);
     const cal = items.get('calendar');
-    if (cal && race) cal.hint = `Next: ${race.name}.`;
+    if (cal) cal.hint = race ? `Next: ${race.name}.` : 'Off-season. Nothing to count down to.';
   }).catch(() => {});
 
   // ---------------------------------------------------------- things that happen if you stay
   const timers = [];
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  // If nobody has found the big light after a few seconds, the bulb pulses once and says so.
+  later(9000, () => {
+    if (bulbTried || current) return;
+    actions.hintBulb(performance.now() / 1000, 6);
+    toast(lite ? 'Try the big light. Tap the bulb hanging on the right.' : 'Try the big light. It is the bulb hanging on the right.', { ms: 5000 });
+  });
   later(25000, () => {
     if (current) return;
     actions.ring(true, performance.now() / 1000);
@@ -281,11 +306,14 @@ async function start() {
   // ---------------------------------------------------------- frame loop, with a quality watchdog
   try { world.renderer.compile(world.scene, world.camera); } catch { /* not fatal */ }
   let last = performance.now();
-  let slow = 0, frames = 0, degraded = false, visible = true;
+  let slow = 0, frames = 0, degraded = false, visible = true, redraw = false;
   document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
   function frame(now) {
     requestAnimationFrame(frame);
     if (!visible) return;
+    // With a panel open and the camera settled, the room holds still and costs nothing.
+    if (current && !panel.hidden && !interaction.moving() && now - openedAt > 1500 && !redraw) { last = now; return; }
+    redraw = false;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     const t = now / 1000;
@@ -299,7 +327,7 @@ async function start() {
     }
   }
   world.resize();
-  window.addEventListener('resize', () => world.resize());
+  window.addEventListener('resize', () => { world.resize(); redraw = true; });
   requestAnimationFrame(frame);
 
   progress(1);

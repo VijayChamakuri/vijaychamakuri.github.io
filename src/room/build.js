@@ -9,7 +9,7 @@ import { raft } from '../sim/raft.js';
 // Builds the whole room. Returns the interactive objects and a tick function.
 // Units are metres. The back wall is at z = -0.75, the desk top at y = 0.78.
 
-export function buildRoom(world, { lite }) {
+export function buildRoom(world, { lite, reduced = false }) {
   const { scene, lights } = world;
   const root = new THREE.Group();
   scene.add(root);
@@ -212,7 +212,7 @@ export function buildRoom(world, { lite }) {
   const ceilLight = new THREE.PointLight(0xffa860, 0, 10, 1);
   ceilLight.position.set(1.15, BY - 0.02, 0.05);
   add(ceilLight);
-  const bulbState = { on: false };
+  const bulbState = { on: false, hintUntil: 0 };
   let hemiBase = lights.hemi.intensity;
   const hemiCool = lights.hemi.color.clone(), hemiWarm = new THREE.Color('#9c7650');
   register('bulb', pend, { label: 'Ceiling light', hint: 'Click for the big light.' });
@@ -358,14 +358,14 @@ export function buildRoom(world, { lite }) {
   // ---------------------------------------------------------------- back wall: whiteboard, clock, calendar
   const wb = group(
     at(box(1.12, 0.71, 0.02, mat('#b9bcc2', { rough: 0.3, metal: 0.6 }), 0.006), 0, 0, 0),
-    at(plane(1.08, 0.675, new THREE.MeshStandardMaterial({ map: whiteboardTex(), roughness: 0.35 })), 0, 0, 0.011),
+    at(plane(1.08, 0.675, boardMat()), 0, 0, 0.011),
     at(box(0.9, 0.018, 0.05, mat('#b9bcc2', { rough: 0.3, metal: 0.6 })), 0, -0.36, 0.025),
     at(cyl(0.008, 0.008, 0.12, mat('#1f4fa8'), 8), -0.2, -0.345, 0.03, 0, 0, Math.PI / 2),
     at(cyl(0.008, 0.008, 0.12, mat('#c22d1f'), 8), -0.05, -0.345, 0.03, 0, 0, Math.PI / 2),
   );
   at(wb, 0.2, 1.8, WZ + T / 2 + 0.012);
   add(wb);
-  register('whiteboard', wb, { label: 'Whiteboard', hint: 'The whole stack, and what I know.', view: { pos: [0.2, 1.7, 0.75], target: [0.2, 1.78, -0.75] } });
+  register('whiteboard', wb, { label: 'Whiteboard', hint: 'The whole stack, and what I know.', view: { pos: [0.2, 1.76, 0.75], target: [0.2, 1.79, -0.75], fit: 1.2 } });
 
   const clock = new THREE.Group();
   clock.add(at(cyl(0.15, 0.15, 0.03, mat('#15151e', { rough: 0.4 }), 40), 0, 0, 0, 0, Math.PI / 2));
@@ -448,10 +448,16 @@ export function buildRoom(world, { lite }) {
   shelf.add(at(cyl(0.05, 0.04, 0.09, mat('#d9d6ce')), 0.25, levels[4] + 0.055, 0));
   const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), mat('#3f7a3f', { rough: 0.8 }));
   shelf.add(at(leaves, 0.25, levels[4] + 0.16, 0));
+  const pot = shelf.children[shelf.children.length - 2];
   shelf.add(at(box(0.16, 0.1, 0.12, mat('#15151e', { rough: 0.4 }), 0.01), -0.22, levels[4] + 0.062, 0));
   at(shelf, 1.58, 0, -0.6);
   add(shelf);
   register('shelf', shelf, { label: 'Bookshelf', hint: 'Papers and books, with notes.', view: { pos: [1.35, 1.15, 0.85], target: [1.58, 0.95, -0.6] } });
+  // The helmet and the plant sit on the shelf but answer for themselves.
+  register('helmet', helmet, { label: 'Mini helmet', hint: 'Click to inspect. Gently.' });
+  const plant = new THREE.Group();
+  shelf.add(plant); plant.add(pot, leaves);
+  register('plant', plant, { label: 'Plant', hint: 'Thriving, somehow.' });
 
   // ---------------------------------------------------------------- chair
   const chairMat = mat('#1c1d22', { rough: 0.8 });
@@ -482,23 +488,36 @@ export function buildRoom(world, { lite }) {
     timing.update(t, state.activity);
     state.activity = Math.max(0, state.activity - dt * 0.35);
 
-    me.userData.tick?.(t, dt);
+    if (!reduced) me.userData.tick?.(t, dt);
+
+    // A soft pulse on the ceiling bulb, once, so people find the big light.
+    if (!bulbState.on && bulbState.hintUntil) {
+      if (t < bulbState.hintUntil) {
+        const k = 0.5 - 0.5 * Math.cos((t - bulbState.hintStart) * 3.2);
+        ceilGlass.emissiveIntensity = 0.04 + k * 0.7;
+        filament.material.emissiveIntensity = 0.1 + k * 1.6;
+      } else {
+        bulbState.hintUntil = 0;
+        ceilGlass.emissiveIntensity = 0.04;
+        filament.material.emissiveIntensity = 0.1;
+      }
+    }
 
     // Clock: the second hand moves, the hour never does.
     secondPivot.rotation.z = -Math.floor(t % 60) * (Math.PI * 2 / 60);
 
     // Weather.
-    sky.fogTex.offset.x = (t * 0.006) % 1;
-    if (sky.raining()) { sky.rainTex.offset.y = (t * 0.22) % 1; glass.material.opacity = 0.75; }
+    if (!reduced) sky.fogTex.offset.x = (t * 0.006) % 1;
+    if (sky.raining()) { if (!reduced) sky.rainTex.offset.y = (t * 0.22) % 1; glass.material.opacity = 0.75; }
     else glass.material.opacity = 0;
 
     // Fans.
     towerState.boost = Math.max(0, towerState.boost - dt * 0.25);
     const fanSpeed = 6 + state.activity * 16 + towerState.boost * 40;
-    fans.forEach((f) => { f.rotation.z += dt * fanSpeed; });
+    if (!reduced) fans.forEach((f) => { f.rotation.z += dt * fanSpeed; });
 
     // Steam on the newest mug.
-    steam.update(t);
+    if (!reduced) steam.update(t);
 
     // Raft runs all the time; the LEDs show it.
     raftAcc += Math.min(dt, 0.1) * 1000;
@@ -522,7 +541,7 @@ export function buildRoom(world, { lite }) {
 
     // Phone.
     if (phoneState.ringing) {
-      phone.position.x = 0.64 + Math.sin(t * 90) * 0.0012 * (Math.floor(t * 1.5) % 2);
+      if (!reduced) phone.position.x = 0.64 + Math.sin(t * 90) * 0.0012 * (Math.floor(t * 1.5) % 2);
       drawPhone(phoneTex, phoneState, t);
     }
 
@@ -556,8 +575,13 @@ export function buildRoom(world, { lite }) {
       bulbMat.emissiveIntensity = lampState.on ? 3 : 0.05;
       return lampState.on;
     },
+    hintBulb(t, seconds = 6) {
+      if (bulbState.on || reduced) return;
+      bulbState.hintStart = t; bulbState.hintUntil = t + seconds;
+    },
     toggleBulb() {
       bulbState.on = !bulbState.on;
+      bulbState.hintUntil = 0;
       const on = bulbState.on;
       ceilLight.intensity = on ? 3.4 : 0;
       ceilGlass.emissiveIntensity = on ? 1.3 : 0.04;
@@ -937,6 +961,12 @@ function iuPosterTex() {
     if ('letterSpacing' in ctx) ctx.letterSpacing = '4px';
     ctx.fillText('HOOSIERS', W / 2 + 2, 566);
   });
+}
+
+// The board's own white keeps it readable at 2 a.m. without a light pointed at it.
+function boardMat() {
+  const map = whiteboardTex();
+  return new THREE.MeshStandardMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.3, roughness: 0.35 });
 }
 
 function buildMe() {

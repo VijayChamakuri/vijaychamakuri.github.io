@@ -972,13 +972,14 @@ function boardMat() {
 function buildMe() {
   const g = new THREE.Group();
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
-  const crimson = mat('#a3121c', { rough: 0.85, extra: { emissive: new THREE.Color('#3d0609'), emissiveIntensity: 0.3 } });
-  const crimsonDk = mat('#7d0d15', { rough: 0.9, extra: { emissive: new THREE.Color('#2a0406'), emissiveIntensity: 0.25 } });
-  const hoodMat = mat('#a3121c', { rough: 0.85, extra: { emissive: new THREE.Color('#3d0609'), emissiveIntensity: 0.3, side: THREE.DoubleSide } });
-  const pants = mat('#22252e', { rough: 0.85 });
+  const crimson = mat('#b0242a', { rough: 0.9, extra: { emissive: new THREE.Color('#3d0809'), emissiveIntensity: 0.3 } });
+  const crimsonDk = mat('#8a1a1f', { rough: 0.92, extra: { emissive: new THREE.Color('#2a0506'), emissiveIntensity: 0.25 } });
+  const hoodMat = mat('#b0242a', { rough: 0.9, extra: { emissive: new THREE.Color('#3d0809'), emissiveIntensity: 0.3, side: THREE.DoubleSide } });
+  const pants = mat('#2a3142', { rough: 0.85 });
+  const shoe = mat('#6e4a30', { rough: 0.8, extra: { emissive: new THREE.Color('#1e130b'), emissiveIntensity: 0.2 } });
+  const sole = mat('#e8e2d4', { rough: 0.9 });
   const skin = mat('#8a5a3c', { rough: 0.6, extra: { emissive: new THREE.Color('#2a160c'), emissiveIntensity: 0.15 } });
   const hair = mat('#0d0b0a', { rough: 0.7 });
-  const sock = mat('#f4f2ec', { rough: 0.95, extra: { emissive: new THREE.Color('#2a2926'), emissiveIntensity: 0.2 } });
   const cream = mat('#efe9dc', { rough: 0.6 });
   // Put a mesh built in g's coordinates into a pivot group whose origin sits at `o` (also in g's coordinates).
   const into = (grp, o, mesh) => { mesh.position.sub(o); grp.add(mesh); return mesh; };
@@ -994,11 +995,10 @@ function buildMe() {
     g.add(at(blob(0.07, pants, 1, 0.95, 1.05), knees[k].x, knees[k].y, knees[k].z));
     g.add(limb(knees[k], ankles[k], 0.056, pants));
     const f = ankles[k];
-    // White socks, no shoes: a soft cuff over the ankle and a flattened foot.
-    const heel = V(f.x, 0.045, f.z + 0.02);
-    g.add(limb(V(f.x, 0.17, f.z), heel, 0.052, sock));
-    const foot = at(blob(0.05, sock, 1, 0.62, 2.3), f.x + s * 0.01, 0.033, f.z - 0.07, s * 0.12);
-    g.add(foot);
+    // Brown sneakers: a rounded upper on a pale sole.
+    g.add(at(blob(0.056, shoe, 1, 0.9, 1.1), f.x, 0.075, f.z + 0.005));
+    g.add(at(blob(0.056, shoe, 1, 0.7, 2.05), f.x + s * 0.01, 0.05, f.z - 0.06, s * 0.12));
+    g.add(at(blob(0.058, sole, 1.02, 0.28, 2.1), f.x + s * 0.01, 0.018, f.z - 0.06, s * 0.12));
   });
   g.add(at(blob(0.17, pants, 1.05, 0.55, 0.95), 0, 0.6, 0.05));
 
@@ -1007,8 +1007,10 @@ function buildMe() {
   const upper = pivot(g, P0, V(0, 0, 0));
   // Hoodie body: soft, rounded, hunched a little toward the screen.
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.2, 8, 20), crimson);
-  body.scale.set(1.24, 1, 0.78); body.castShadow = true;
+  body.scale.set(1.38, 1, 0.86); body.castShadow = true;
   into(upper, P0, at(body, 0, 0.87, 0.07, 0, -0.14));
+  // A broad, soft upper back, rounded over like someone leaning into the screen.
+  into(upper, P0, at(blob(0.17, crimson, 1.28, 0.95, 0.72), 0, 0.95, 0.11, 0, -0.2));
   // Waistband, kangaroo pocket and drawstrings.
   into(upper, P0, at(blob(0.15, crimsonDk, 1.22, 0.3, 0.8), 0, 0.64, 0.085));
   into(upper, P0, at(box(0.22, 0.1, 0.02, crimsonDk, 0.01), 0, 0.72, -0.035, 0, -0.1));
@@ -1019,7 +1021,7 @@ function buildMe() {
   into(upper, P0, at(logo, 0, 0.9, -0.062, Math.PI, 0.14));
   // Rounded shoulders so the arms grow out of the body, not off a box.
   const shoulders = [V(-0.17, 0.99, 0.05), V(0.17, 1.0, 0.05)];
-  shoulders.forEach((sh) => into(upper, P0, at(blob(0.066, crimson, 1.1, 0.8, 1), sh.x * 0.97, sh.y + 0.01, sh.z)));
+  shoulders.forEach((sh) => into(upper, P0, at(blob(0.082, crimson, 1.1, 0.85, 1.05), sh.x * 1.02, sh.y, sh.z + 0.01)));
 
   // Arms: each pivots at the shoulder so the hands can move while typing.
   // Left hand rests at the edge of the keyboard; right hand is further out, on the keys.
@@ -1028,9 +1030,9 @@ function buildMe() {
   const arms = shoulders.map((sh, k) => {
     const arm = pivot(upper, sh, P0);
     const el = elbows[k], wr = wrists[k];
-    into(arm, sh, limb(sh, el, 0.055, crimson));
-    into(arm, sh, at(blob(0.052, crimson), el.x, el.y, el.z));
-    into(arm, sh, limb(el, wr, 0.048, crimson));
+    into(arm, sh, limb(sh, el, 0.062, crimson));
+    into(arm, sh, at(blob(0.058, crimson), el.x, el.y, el.z));
+    into(arm, sh, limb(el, wr, 0.053, crimson));
     into(arm, sh, limb(el.clone().lerp(wr, 0.74), wr, 0.051, crimsonDk));
     const hand = blob(0.043, skin, 0.95, 0.55, 1.3);
     into(arm, sh, at(hand, wr.x * 0.97, 0.795, wr.z - 0.06, k ? -0.15 : 0.2));
@@ -1047,21 +1049,18 @@ function buildMe() {
   const hairShell = new THREE.Mesh(new THREE.SphereGeometry(0.114, 24, 16, 0, Math.PI * 2, 0, 1.75), hair);
   hairShell.scale.set(0.97, 1.1, 1.06);
   into(headPivot, NK, at(hairShell, headC.x, headC.y, headC.z, 0, 0.45));
-  // Hood: a shell open at the face, peaked slightly, gathered into a soft collar.
-  const gap = 1.7;
-  const hood = new THREE.Mesh(new THREE.SphereGeometry(0.138, 28, 20, Math.PI * 1.5 + gap / 2, Math.PI * 2 - gap, 0, Math.PI * 0.8), hoodMat);
-  hood.scale.set(0.92, 1.08, 1.24); hood.castShadow = true;
-  into(headPivot, NK, at(hood, 0, headC.y + 0.01, headC.z + 0.035, 0, 0.12));
-  // A soft peak at the back of the crown, so it reads as a hood and not a ball.
-  const peak = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.07, 16), hoodMat);
-  into(headPivot, NK, at(peak, 0, headC.y + 0.135, headC.z + 0.05, 0, -0.5));
-  // The back of the hood drapes down onto the shoulders.
-  const drape = cyl(0.1, 0.19, 0.16, hoodMat, 24);
-  drape.scale.set(1, 1, 0.75);
-  into(upper, P0, at(drape, 0, 1.07, 0.1, 0, 0.35));
+  // Hood: one smooth shell, taller than the head, coming to a soft point at the top and
+  // flaring out onto the shoulders. Open only where the face is.
+  const prof = [[0.001, 0.205], [0.028, 0.2], [0.07, 0.18], [0.106, 0.14], [0.132, 0.082], [0.144, 0.012],
+    [0.14, -0.06], [0.128, -0.11], [0.132, -0.145], [0.15, -0.17], [0.158, -0.19], [0.14, -0.205]].map(([r, y]) => new THREE.Vector2(r, y));
+  const gap = 1.5;
+  const hood = new THREE.Mesh(new THREE.LatheGeometry(prof, 40, Math.PI + gap / 2, Math.PI * 2 - gap), hoodMat);
+  hood.scale.set(1, 1, 1.12); hood.castShadow = true;
+  into(headPivot, NK, at(hood, 0, headC.y, headC.z + 0.03, 0.08));
+  // The back of the hood lies on the shoulders in a soft fold.
+  into(upper, P0, at(blob(0.14, hoodMat, 1.25, 0.5, 0.8), 0, 1.06, 0.11));
   const collar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.042, 12, 28), crimsonDk);
   into(upper, P0, at(collar, 0, 1.085, 0.045, 0, Math.PI / 2 - 0.2));
-  into(upper, P0, at(blob(0.11, hoodMat, 1.15, 0.6, 0.8), 0, 1.07, 0.12));
   headPivot.rotation.set(-0.16, 0.12, 0.04);
 
   // Small, uneven movement so he isn't a statue: breathing, a head that drifts, hands that type in bursts.
